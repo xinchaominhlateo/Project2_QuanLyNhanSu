@@ -25,8 +25,8 @@ void inKhungDangNhap() {
 void chayMenuAdmin(string strUsername) {
     system("cls");
     datMauConsole(11);
-    cout << "=== CHAOMUONG ADMIN: " << strUsername << " ===\n";
-    cout << "(Phan Menu Admin cua Thanh se duoc tich hop vao day)\n";
+    cout << "=== CHAO MUNG ADMIN: " << strUsername << " ===\n";
+    cout << "(Phan Menu Admin se duoc tich hop vao day)\n";
     datMauConsole(7);
     system("pause");
 }
