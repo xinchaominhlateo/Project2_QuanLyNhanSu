@@ -2,153 +2,156 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include <conio.h>   // dùng cho hàm nhapPasswordAn() (che pass bằng dấu *)
+#include <conio.h>   // dung cho method nhapPasswordAn() (che pass bang dau *)
 
 using namespace std;
 
-// ================== ĐỌC DANH SÁCH ADMIN ==================
-vector<Account> docDanhSachAdmin() {
-    vector<Account> ds;
+// ================== DOC DANH SACH ADMIN ==================
+vector<Account> FileManager::layDanhSachAdmin() {
+    vector<Account> dsTaiKhoan;
     ifstream fin("Administrators.txt");
     if (!fin.is_open()) {
         cout << "Khong tim thay file Administrators.txt!\n";
-        return ds;
+        return dsTaiKhoan;
     }
-    string user, pass;
-    while (fin >> user >> pass) {
-        Account acc;
-        acc.username = user;
-        acc.password = pass;
-        ds.push_back(acc);
+    string strUsername, strPassword;
+    while (fin >> strUsername >> strPassword) {
+        Account objTaiKhoan;
+        objTaiKhoan.username = strUsername;
+        objTaiKhoan.password = strPassword;
+        dsTaiKhoan.push_back(objTaiKhoan);
     }
     fin.close();
-    return ds;
+    return dsTaiKhoan;
 }
 
-// ================== ĐỌC DANH SÁCH EMPLOYEE ==================
-vector<Account> docDanhSachEmployee() {
-    vector<Account> ds;
+// ================== DOC DANH SACH EMPLOYEE ==================
+vector<Account> FileManager::layDanhSachEmployee() {
+    vector<Account> dsTaiKhoan;
     ifstream fin("Employees.txt");
     if (!fin.is_open()) {
-        return ds; // chưa có file thì coi như danh sách rỗng
+        return dsTaiKhoan;
     }
-    string user, pass;
-    while (fin >> user >> pass) {
-        Account acc;
-        acc.username = user;
-        acc.password = pass;
-        ds.push_back(acc);
+    string strUsername, strPassword;
+    while (fin >> strUsername >> strPassword) {
+        Account objTaiKhoan;
+        objTaiKhoan.username = strUsername;
+        objTaiKhoan.password = strPassword;
+        dsTaiKhoan.push_back(objTaiKhoan);
     }
     fin.close();
-    return ds;
+    return dsTaiKhoan;
 }
 
-// ================== GHI ĐÈ LẠI DANH SÁCH EMPLOYEE ==================
-bool ghiDanhSachEmployee(vector<Account> ds) {
+// ================== GHI DE LAI DANH SACH EMPLOYEE ==================
+bool FileManager::ghiDanhSachEmployee(vector<Account> dsTaiKhoan) {
     ofstream fout("Employees.txt");
     if (!fout.is_open()) {
         cout << "Khong the ghi file Employees.txt!\n";
         return false;
     }
-    for (int i = 0; i < ds.size(); i++) {
-        fout << ds[i].username << " " << ds[i].password << "\n";
+    int iSoLuong = dsTaiKhoan.size();
+    for (int i = 0; i < iSoLuong; i++) {
+        fout << dsTaiKhoan[i].username << " " << dsTaiKhoan[i].password << "\n";
     }
     fout.close();
     return true;
 }
 
-// ================== CHECK USERNAME ĐÃ TỒN TẠI CHƯA ==================
-bool timUsernameTrongDanhSach(string username) {
-    vector<Account> ds = docDanhSachEmployee();
-    for (int i = 0; i < ds.size(); i++) {
-        if (ds[i].username == username) {
-            return true; // đã tồn tại
+// ================== CHECK USERNAME DA TON TAI CHUA ==================
+bool FileManager::kiemTraTonTaiUsername(string strUsername) {
+    vector<Account> dsTaiKhoan = layDanhSachEmployee();
+    int iSoLuong = dsTaiKhoan.size();
+    for (int i = 0; i < iSoLuong; i++) {
+        if (dsTaiKhoan[i].username == strUsername) {
+            return true;
         }
     }
-    return false; // chưa tồn tại
-}
-
-// ================== ĐỌC THÔNG TIN CÁ NHÂN [username].txt ==================
-EmployeeInfo docThongTinUser(string username) {
-    EmployeeInfo info;
-    info.username = username;
-
-    string tenFile = username + ".txt";
-    ifstream fin(tenFile.c_str());
-    if (!fin.is_open()) {
-        cout << "Khong tim thay file " << tenFile << "!\n";
-        return info; // trả về info rỗng
-    }
-
-    getline(fin, info.hoTen);
-    getline(fin, info.diaChi);
-    getline(fin, info.soDienThoai);
-    getline(fin, info.email);
-    fin.close();
-    return info;
-}
-
-// ================== GHI/TẠO FILE THÔNG TIN CÁ NHÂN ==================
-bool ghiThongTinUser(EmployeeInfo info) {
-    string tenFile = info.username + ".txt";
-    ofstream fout(tenFile.c_str());
-    if (!fout.is_open()) {
-        cout << "Khong the tao file " << tenFile << "!\n";
-        return false;
-    }
-    fout << info.hoTen << "\n";
-    fout << info.diaChi << "\n";
-    fout << info.soDienThoai << "\n";
-    fout << info.email << "\n";
-    fout.close();
-    return true;
-}
-
-// ================== XÓA FILE THÔNG TIN CÁ NHÂN ==================
-bool xoaFileUser(string username) {
-    string tenFile = username + ".txt";
-    if (remove(tenFile.c_str()) == 0) {
-        return true;
-    }
-    cout << "Khong the xoa file " << tenFile << "!\n";
     return false;
 }
 
-// ================== HÀM PHỤ: NHẬP PASSWORD CHE BẰNG DẤU * ==================
-string nhapPasswordAn() {
-    string pass = "";
-    char ch;
-    while ((ch = _getch()) != 13) { // 13 = phím Enter
-        if (ch == 8) { // phím Backspace
-            if (pass.length() > 0) {
-                pass.erase(pass.length() - 1);
+// ================== DOC THONG TIN CA NHAN [username].txt ==================
+EmployeeInfo FileManager::layThongTinUser(string strUsername) {
+    EmployeeInfo objThongTin;
+    objThongTin.username = strUsername;
+
+    string strTenFile = strUsername + ".txt";
+    ifstream fin(strTenFile.c_str());
+    if (!fin.is_open()) {
+        cout << "Khong tim thay file " << strTenFile << "!\n";
+        return objThongTin;
+    }
+
+    getline(fin, objThongTin.hoTen);
+    getline(fin, objThongTin.diaChi);
+    getline(fin, objThongTin.soDienThoai);
+    getline(fin, objThongTin.email);
+    fin.close();
+    return objThongTin;
+}
+
+// ================== GHI/TAO FILE THONG TIN CA NHAN ==================
+bool FileManager::ghiThongTinUser(EmployeeInfo objThongTin) {
+    string strTenFile = objThongTin.username + ".txt";
+    ofstream fout(strTenFile.c_str());
+    if (!fout.is_open()) {
+        cout << "Khong the tao file " << strTenFile << "!\n";
+        return false;
+    }
+    fout << objThongTin.hoTen << "\n";
+    fout << objThongTin.diaChi << "\n";
+    fout << objThongTin.soDienThoai << "\n";
+    fout << objThongTin.email << "\n";
+    fout.close();
+    return true;
+}
+
+// ================== XOA FILE THONG TIN CA NHAN ==================
+bool FileManager::xoaFileUser(string strUsername) {
+    string strTenFile = strUsername + ".txt";
+    if (remove(strTenFile.c_str()) == 0) {
+        return true;
+    }
+    cout << "Khong the xoa file " << strTenFile << "!\n";
+    return false;
+}
+
+// ================== NHAP PASSWORD CHE BANG DAU * ==================
+string FileManager::nhapPasswordAn() {
+    string strPassword = "";
+    char cKyTu;
+    while ((cKyTu = _getch()) != 13) {
+        if (cKyTu == 8) {
+            if (strPassword.length() > 0) {
+                strPassword.erase(strPassword.length() - 1);
                 cout << "\b \b";
             }
         } else {
-            pass += ch;
+            strPassword += cKyTu;
             cout << '*';
         }
     }
     cout << endl;
-    return pass;
+    return strPassword;
 }
 
-// ================== HÀM ĐĂNG NHẬP TỔNG ==================
-// Trả về: 0 = sai, 1 = admin, 2 = employee
-int dangNhap(string username, string password) {
-    vector<Account> dsAdmin = docDanhSachAdmin();
-    for (int i = 0; i < dsAdmin.size(); i++) {
-        if (dsAdmin[i].username == username && dsAdmin[i].password == password) {
-            return 1; // là admin
+// ================== DANG NHAP TONG ==================
+int FileManager::dangNhap(string strUsername, string strPassword) {
+    vector<Account> dsAdmin = layDanhSachAdmin();
+    int iSoLuongAdmin = dsAdmin.size();
+    for (int i = 0; i < iSoLuongAdmin; i++) {
+        if (dsAdmin[i].username == strUsername && dsAdmin[i].password == strPassword) {
+            return 1;
         }
     }
 
-    vector<Account> dsEmployee = docDanhSachEmployee();
-    for (int i = 0; i < dsEmployee.size(); i++) {
-        if (dsEmployee[i].username == username && dsEmployee[i].password == password) {
-            return 2; // là employee
+    vector<Account> dsEmployee = layDanhSachEmployee();
+    int iSoLuongEmployee = dsEmployee.size();
+    for (int i = 0; i < iSoLuongEmployee; i++) {
+        if (dsEmployee[i].username == strUsername && dsEmployee[i].password == strPassword) {
+            return 2;
         }
     }
 
-    return 0; // sai username hoặc password
+    return 0;
 }
