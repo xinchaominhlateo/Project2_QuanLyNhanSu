@@ -12,6 +12,7 @@ bool timUsernameTrongDanhSach(string username);
 EmployeeInfo docThongTinUser(string username);
 bool ghiThongTinUser(EmployeeInfo info);
 bool xoaFileUser(string username);
+string nhapPasswordAn();
 int dangNhap(string username, string password);
 
 #endif
